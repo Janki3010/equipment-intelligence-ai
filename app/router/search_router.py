@@ -30,7 +30,6 @@ class SearchRouter:
                 default=None,
                 gt=0,
             ),
-            db: Session = Depends(get_db),
     ):
         query = q.strip()
 
@@ -41,7 +40,6 @@ class SearchRouter:
             )
 
         return self.search_service.search_documents(
-            db=db,
             query=query,
             limit=limit,
             equipment_id=equipment_id,

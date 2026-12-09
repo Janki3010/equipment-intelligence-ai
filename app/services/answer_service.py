@@ -54,13 +54,11 @@ class AnswerService:
 
     def generate_answer(
             self,
-            db: Session,
             question: str,
             equipment_id: int | None = None,
-            provider: Literal["openai", "qwen", "claude"] = "openai",
+            provider: Literal["openai", "qwen", "claude", "gemini"] = "openai",
     ):
         search_result = self.search_service.search_documents(
-            db=db,
             query=question,
             limit=5,
             equipment_id=equipment_id,

@@ -8,13 +8,11 @@ class SearchService:
 
     def search_documents(
             self,
-            db: Session,
             query: str,
             limit: int = 5,
             equipment_id: int | None = None,
     ):
         results = self.search_repository.search_document_pages(
-            db=db,
             query=query,
             limit=limit,
             equipment_id=equipment_id,

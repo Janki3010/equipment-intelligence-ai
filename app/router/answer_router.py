@@ -27,11 +27,9 @@ class AnswerRouter:
             default=None,
             gt=0,
         ),
-        provider: Literal["openai", "qwen", "claude"]  = "openai",
-        db: Session = Depends(get_db)
+        provider: Literal["openai", "qwen", "claude", "gemini"]  = "openai",
     ):
         return self.answer_service.generate_answer(
-            db=db,
             question=question.strip(),
             equipment_id=equipment_id,
             provider=provider,

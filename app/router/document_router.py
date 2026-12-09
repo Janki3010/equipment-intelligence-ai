@@ -40,10 +40,8 @@ class DocumentRouter:
             self,
             equipment_id: int,
             file: UploadFile = File(...),
-            db: Session = Depends(get_db),
     ):
         equipment = self.document_service.get_equipment(
-            db,
             equipment_id,
         )
 
@@ -128,7 +126,6 @@ class DocumentRouter:
 
             # Save document details in database
             document = self.document_service.create_document(
-                db=db,
                 file_name=file.filename or unique_filename,
                 file_path=str(file_path),
                 equipment_id=equipment_id,
@@ -156,10 +153,8 @@ class DocumentRouter:
             self,
             skip: int = Query(0, ge=0),
             limit: int = Query(10, ge=1, le=100),
-            db: Session = Depends(get_db),
     ):
         return self.document_service.list_documents(
-            db,
             skip,
             limit,
         )
@@ -169,10 +164,8 @@ class DocumentRouter:
             self,
             skip: int = Query(0, ge=0),
             limit: int = Query(10, ge=1, le=100),
-            db: Session = Depends(get_db),
     ):
         return self.document_service.list_document_pages(
-            db,
             skip,
             limit,
         )
@@ -181,10 +174,8 @@ class DocumentRouter:
     def get_document(
             self,
             document_id: int,
-            db: Session = Depends(get_db),
     ):
         document = self.document_service.get_document_details(
-            db,
             document_id,
         )
 
@@ -197,17 +188,15 @@ class DocumentRouter:
         return document
 
     @document_router.delete("/{document_id}")
-    def delete_document(self, document_id: int, db: Session = Depends(get_db)):
-        return self.document_service.delete_document_by_id(db, document_id)
+    def delete_document(self, document_id: int):
+        return self.document_service.delete_document_by_id(document_id)
 
     @document_router.post("/{document_id}/extract")
     def extract_document(
             self,
             document_id: int,
-            db: Session = Depends(get_db),
     ):
         document = self.document_service.get_document(
-            db,
             document_id,
         )
 
@@ -219,7 +208,6 @@ class DocumentRouter:
 
         try:
             result = self.document_service.extract_and_store_document(
-                db,
                 document_id,
             )
 
@@ -241,10 +229,8 @@ class DocumentRouter:
     def get_document_pages(
             self,
             document_id: int,
-            db: Session = Depends(get_db),
     ):
         document = self.document_service.get_document(
-            db,
             document_id,
         )
 
@@ -255,7 +241,6 @@ class DocumentRouter:
             )
 
         pages = self.document_service.get_document_pages(
-            db,
             document_id,
         )
 

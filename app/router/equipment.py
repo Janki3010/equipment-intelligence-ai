@@ -26,9 +26,8 @@ class EquipmentRouter:
     def create_equipment(
         self,
         equipment_data: EquipmentCreate,
-        db: Session = Depends(get_db),
     ):
-        return self.equipment_service.create_equipment(db, equipment_data)
+        return self.equipment_service.create_equipment(equipment_data)
 
     from fastapi import Query
 
@@ -42,10 +41,8 @@ class EquipmentRouter:
             limit: int = Query(default=10, ge=1, le=100),
             search: str | None = None,
             manufacturer: str | None = None,
-            db: Session = Depends(get_db),
     ):
         return self.equipment_service.get_all_equipment(
-            db=db,
             skip=skip,
             limit=limit,
             search=search,
@@ -59,9 +56,8 @@ class EquipmentRouter:
     def get_equipment(
         self,
         equipment_id: int,
-        db: Session = Depends(get_db),
     ):
-        equipment = self.equipment_service.get_equipment(db, equipment_id)
+        equipment = self.equipment_service.get_equipment(equipment_id)
 
         if not equipment:
             raise HTTPException(
@@ -74,16 +70,14 @@ class EquipmentRouter:
 
     @equipment_router.put(
         "/{equipment_id}",
-        response_model=EquipmentResponse,
     )
     def update_equipment(
         self,
         equipment_id: int,
         equipment_data: EquipmentUpdate,
-        db: Session = Depends(get_db),
     ):
         equipment = self.equipment_service.update_equipment(
-            db, equipment_id, equipment_data
+            equipment_id, equipment_data
         )
 
         if not equipment:
@@ -99,9 +93,8 @@ class EquipmentRouter:
     def delete_equipment(
         self,
         equipment_id: int,
-        db: Session = Depends(get_db),
     ):
-        deleted = self.equipment_service.delete_equipment(db, equipment_id)
+        deleted = self.equipment_service.delete_equipment(equipment_id)
 
         if not deleted:
             raise HTTPException(

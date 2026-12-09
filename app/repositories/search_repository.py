@@ -1,16 +1,17 @@
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import joinedload
 
+from app.database.database import get_db
 from app.models.document import Document, DocumentPage
+
 
 class SearchRepository:
 
     def search_document_pages(
-            self,
-            db: Session,
-            query: str,
-            limit: int = 5,
-            equipment_id: int | None = None,
+        self,
+        query: str,
+        limit: int = 5,
+        equipment_id: int | None = None,
     ):
         search_query = func.websearch_to_tsquery(
             "english",
@@ -31,11 +32,8 @@ class SearchRepository:
         ).label("highlight")
 
         statement = (
-            select(
-                DocumentPage,
-                rank,
-                highlight,
-            )
+            select(DocumentPage, rank, highlight)
+            .options(joinedload(DocumentPage.document))
             .join(
                 Document,
                 DocumentPage.document_id == Document.id,
@@ -56,13 +54,14 @@ class SearchRepository:
             .limit(limit)
         )
 
-        results = db.execute(statement).all()
+        with get_db() as db:
+            results = db.execute(statement).all()
 
-        return [
-            {
-                "page": page,
-                "score": float(score),
-                "highlight": headline,
-            }
-            for page, score, headline in results
-        ]
+            return [
+                {
+                    "page": page,
+                    "score": float(score),
+                    "highlight": headline,
+                }
+                for page, score, headline in results
+            ]

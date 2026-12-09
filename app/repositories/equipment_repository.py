@@ -1,70 +1,64 @@
-from sqlalchemy.orm import Session
+
 from sqlalchemy import or_
 
+from app.database.database import get_db
 from app.models.equipment import Equipment
 from app.schemas.equipment import EquipmentCreate, EquipmentUpdate
+from app.repositories.base_repository import BaseRepository
 
-class EquipmentRepository:
-    def create_equipment(self, db: Session, equipment_data: EquipmentCreate):
+
+class EquipmentRepository(BaseRepository):
+
+    def __init__(self):
+        super().__init__(Equipment)
+
+    def create_equipment(self, equipment_data: EquipmentCreate):
         equipment = Equipment(**equipment_data.model_dump())
 
-        db.add(equipment)
-        db.commit()
-        db.refresh(equipment)
+        return self.save(equipment)
 
-        return equipment
-
-
-    def get_equipment_by_id(self, db: Session, equipment_id: int):
-        return db.query(Equipment).filter(
-            Equipment.id == equipment_id
-        ).first()
-
+    def get_equipment_by_id(self, equipment_id: int):
+        return self.get_by_id(equipment_id)
 
     def get_all_equipment(
-            self,
-            db: Session,
-            skip: int = 0,
-            limit: int = 10,
-            search: str | None = None,
-            manufacturer: str | None = None,
+        self,
+        skip: int = 0,
+        limit: int = 10,
+        search: str | None = None,
+        manufacturer: str | None = None,
     ):
-        query = db.query(Equipment)
+        filters = {}
 
-        if search:
-            query = query.filter(
-                or_(
-                    Equipment.name.ilike(f"%{search}%"),
-                    Equipment.model_number.ilike(f"%{search}%"),
+        with get_db() as db:
+            query = db.query(Equipment)
+
+            if search:
+                query = query.filter(
+                    or_(
+                        Equipment.name.ilike(f"%{search}%"),
+                        Equipment.model_number.ilike(f"%{search}%"),
+                    )
                 )
-            )
 
-        if manufacturer:
-            query = query.filter(
-                Equipment.manufacturer.ilike(f"%{manufacturer}%")
-            )
+            if manufacturer:
+                query = query.filter(
+                    Equipment.manufacturer.ilike(f"%{manufacturer}%")
+                )
 
-        return query.offset(skip).limit(limit).all()
+            return (
+                query
+                .offset(skip)
+                .limit(limit)
+                .all()
+            )
 
     def update_equipment(
-            self,
-        db: Session,
-        equipment: Equipment,
+        self,
+        equipment_id,
         equipment_data: EquipmentUpdate,
     ):
-        update_data = equipment_data.model_dump(exclude_unset=True)
+        update_equipment_data = equipment_data.model_dump(exclude_unset=True)
+        return self.update_by_id(equipment_id, update_equipment_data)
 
-        for key, value in update_data.items():
-            setattr(equipment, key, value)
-
-        db.commit()
-        db.refresh(equipment)
-
-        return equipment
-
-
-    def delete_equipment(self, db: Session, equipment: Equipment):
-        db.delete(equipment)
-        db.commit()
-
-        return True
+    def delete_equipment(self, equipment_id):
+        return self.delete_by_id(equipment_id)

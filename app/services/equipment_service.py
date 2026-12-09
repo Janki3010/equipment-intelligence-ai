@@ -8,22 +8,20 @@ class EquipmentService:
         self.equipment_repository = EquipmentRepository()
 
 
-    def create_equipment(self, db: Session, equipment_data: EquipmentCreate):
-        return self.equipment_repository.create_equipment(db, equipment_data)
+    def create_equipment(self, equipment_data: EquipmentCreate):
+        return self.equipment_repository.create_equipment(equipment_data)
 
-    def get_equipment(self, db: Session, equipment_id: int):
-        return self.equipment_repository.get_equipment_by_id(db, equipment_id)
+    def get_equipment(self, equipment_id: int):
+        return self.equipment_repository.get_equipment_by_id(equipment_id)
 
     def get_all_equipment(
             self,
-            db: Session,
             skip: int = 0,
             limit: int = 10,
             search: str | None = None,
             manufacturer: str | None = None,
     ):
         return self.equipment_repository.get_all_equipment(
-            db=db,
             skip=skip,
             limit=limit,
             search=search,
@@ -32,28 +30,10 @@ class EquipmentService:
 
     def update_equipment(
             self,
-            db: Session,
             equipment_id: int,
             equipment_data: EquipmentUpdate,
     ):
-        equipment = self.equipment_repository.get_equipment_by_id(
-            db, equipment_id
-        )
+        return self.equipment_repository.update_equipment(equipment_id, equipment_data)
 
-        if not equipment:
-            return None
-
-        return self.equipment_repository.update_equipment(
-            db, equipment, equipment_data
-        )
-
-    def delete_equipment(self, db: Session, equipment_id: int):
-        equipment = self.equipment_repository.get_equipment_by_id(
-            db, equipment_id
-        )
-
-        if not equipment:
-            return False
-
-        self.equipment_repository.delete_equipment(db, equipment)
-        return True
+    def delete_equipment(self, equipment_id: int):
+        return self.equipment_repository.delete_equipment(equipment_id)

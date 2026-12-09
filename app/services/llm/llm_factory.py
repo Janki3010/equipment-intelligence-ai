@@ -1,5 +1,6 @@
 from fastapi import HTTPException
 
+from app.services.llm.gemini_provider import GeminiProvider
 from app.services.llm.openai_provider import OpenAIProvider
 from app.services.llm.qwen_provider import QwenProvider
 from app.services.llm.claude_provider import ClaudeProvider
@@ -11,6 +12,7 @@ def get_llm_provider(provider: str):
         "openai": OpenAIProvider,
         "qwen": QwenProvider,
         "claude": ClaudeProvider,
+        "gemini": GeminiProvider,
     }
 
     provider_class = providers.get(provider.lower())
