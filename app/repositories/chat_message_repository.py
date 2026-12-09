@@ -63,18 +63,12 @@ class ChatMessageRepository:
                             "term": {
                                 "conversation_id": str(conversation_id)
                             }
-                        },
-                        {
-                            "term": {
-                                "user_id": str(user_id)
-                            }
-                        },
+                        }
                     ]
                 }
             },
             sort=[
-                {"created_at": {"order": "asc"}},
-                {"message_id.keyword": {"order": "asc"}},
+                {"created_at": {"order": "asc"}}
             ],
             from_=offset,
             size=limit,
