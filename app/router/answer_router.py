@@ -27,7 +27,7 @@ class AnswerRouter:
             default=None,
             gt=0,
         ),
-        provider: Literal["openai", "qwen", "claude", "gemini"]  = "openai",
+        provider: Literal["openai", "qwen", "claude", "gemini", "groq"]  = "openai",
     ):
         return self.answer_service.generate_answer(
             question=question.strip(),

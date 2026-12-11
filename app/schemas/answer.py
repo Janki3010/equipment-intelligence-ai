@@ -15,7 +15,7 @@ class AskRequest(BaseModel):
         gt=0,
     )
 
-    provider: Literal["openai", "qwen", "claude", "gemini"] = "openai"
+    provider: Literal["openai", "qwen", "claude", "gemini", "groq"] = "openai"
 
 
 class AnswerSource(BaseModel):

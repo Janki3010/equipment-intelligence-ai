@@ -6,6 +6,8 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String, TIMESTAMP,
+    Text,
+    DateTime,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -42,6 +44,17 @@ class Conversation(Base):
         Boolean,
         default=False,
         nullable=False,
+    )
+
+
+    summary: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
+    summary_updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
     )
 
     created_at = mapped_column(TIMESTAMP, default=datetime.utcnow)

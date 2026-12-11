@@ -59,10 +59,20 @@ class ConversationRepository(BaseRepository):
 
     def update_conversation_title(
         self,
-        conversation: Conversation,
+        conversation_id,
         title: str,
     ):
-        return self.update(
-            conversation,
+        return self.update_by_id(
+            conversation_id,
             {"title": title[:255]},
+        )
+
+    def update_conversation_summary(
+            self,
+            conversation_id,
+            summary: str,
+    ):
+        return self.update_by_id(
+            conversation_id,
+            {"summary": summary, "summary_updated_at": datetime.now(timezone.utc)},
         )

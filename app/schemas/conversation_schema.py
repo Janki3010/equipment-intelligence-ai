@@ -37,6 +37,7 @@ class ChatMessageRequest(BaseModel):
         "qwen",
         "claude",
         "gemini",
+        "groq"
     ] = "openai"
 
 
@@ -54,7 +55,7 @@ class ChatResponse(BaseModel):
     question: str
     answer: str
     provider: str
-    model: str
+    model: str | None = None
     total_sources: int
     sources: list[dict] = Field(default_factory=list)
 

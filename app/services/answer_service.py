@@ -56,7 +56,7 @@ class AnswerService:
             self,
             question: str,
             equipment_id: int | None = None,
-            provider: Literal["openai", "qwen", "claude", "gemini"] = "openai",
+            provider: Literal["openai", "qwen", "claude", "gemini", "groq"] = "openai",
     ):
         search_result = self.search_service.search_documents(
             query=question,

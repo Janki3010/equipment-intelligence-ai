@@ -1,6 +1,7 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.services.context_manager import ContextManager
 from app.services.conversation_service import ConversationService
 from app.services.llm.llm_factory import get_llm_provider
 from app.repositories.chat_message_repository import ChatMessageRepository
@@ -14,6 +15,7 @@ class ChatService:
         self.conversation_service = ConversationService()
         self.conversation_repository = ConversationRepository()
         self.chat_message_repository = ChatMessageRepository()
+        self.context_manager = ContextManager()
 
     async def process_chat_message(
         self,
@@ -43,7 +45,7 @@ class ChatService:
 
         if len(previous_messages) == 1:
             self.conversation_repository.update_conversation_title(
-                conversation=conversation,
+                conversation_id=conversation_id,
                 title=question[:255],
             )
 
@@ -74,17 +76,28 @@ class ChatService:
         pdf_context = "\n\n".join(context_parts)
         print(f"pdf_context: {pdf_context}")
 
-        history = await self.chat_message_repository.get_messages(
+        # history = await self.chat_message_repository.get_messages(
+        #     conversation_id=conversation_id,
+        #     user_id=user_id,
+        #     limit=10,
+        # )
+
+        # history = history[:-1]
+
+        # conversation_context = "\n".join(
+        #     f"{message['role']}: {message['content']}"
+        #     for message in history
+        # )
+
+        recent_messages = await self.chat_message_repository.get_recent_messages(
             conversation_id=conversation_id,
             user_id=user_id,
             limit=10,
         )
 
-        history = history[:-1]
-
-        conversation_context = "\n".join(
-            f"{message['role']}: {message['content']}"
-            for message in history
+        conversation_context = self.context_manager.build_context(
+            conversation=conversation,
+            recent_messages=recent_messages,
         )
 
         system_prompt = """
@@ -102,21 +115,25 @@ class ChatService:
         """
 
         user_prompt = f"""
-        Previous conversation:
-    
-        {conversation_context}
-    
-        Retrieved equipment knowledge:
-    
-        {pdf_context}
-    
-        Current question:
-    
-        {question}
-    
-        Provide a clear and accurate answer.
-        """
+        Conversation memory:
 
+        {conversation_context}
+
+        Retrieved equipment knowledge:
+
+        <context>
+        {pdf_context}
+        </context>
+
+        Current question:
+
+        {question}
+
+        Provide a clear and accurate answer.
+        Use conversation memory to understand follow-up questions.
+        Cite supporting PDF sources when available.
+        """
+        
         print(f"user_prompt: {user_prompt}")
         llm = get_llm_provider(provider)
 
@@ -124,6 +141,7 @@ class ChatService:
             system_prompt=system_prompt,
             user_prompt=user_prompt,
         )
+        print(f"Answer: {answer}")
 
         await self.chat_message_repository.save_message(
             conversation_id=conversation_id,

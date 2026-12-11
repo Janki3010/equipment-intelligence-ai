@@ -52,6 +52,7 @@ class ChatMessageRepository:
             limit: int = 50,
             offset: int = 0,
     ):
+        print(f"user_id: {user_id}")
         es = get_elasticsearch_client()
 
         response = await es.search(
@@ -59,16 +60,14 @@ class ChatMessageRepository:
             query={
                 "bool": {
                     "filter": [
-                        {
-                            "term": {
-                                "conversation_id": str(conversation_id)
-                            }
-                        }
+                        {"term": {"conversation_id": conversation_id}},
+                        {"term": {"user_id": user_id}},
                     ]
                 }
             },
             sort=[
-                {"created_at": {"order": "asc"}}
+                {"created_at": {"order": "asc"}},
+                {"message_id": {"order": "desc"}},
             ],
             from_=offset,
             size=limit,
@@ -127,3 +126,36 @@ class ChatMessageRepository:
             }
             for hit in response["hits"]["hits"]
         ]
+
+    async def get_recent_messages(
+            self,
+            conversation_id: int,
+            user_id: int,
+            limit: int = 10,
+    ):
+        client = get_elasticsearch_client()
+
+        response = await client.search(
+            index=settings.ELASTICSEARCH_CHAT_INDEX,
+            query={
+                "bool": {
+                    "filter": [
+                        {"term": {"conversation_id": conversation_id}},
+                        {"term": {"user_id": user_id}},
+                    ]
+                }
+            },
+            sort=[
+                {"created_at": {"order": "desc"}},
+                {"message_id": {"order": "desc"}},
+            ],
+            size=limit,
+        )
+
+        messages = [
+            hit["_source"]
+            for hit in response["hits"]["hits"]
+        ]
+
+        # Return messages in chronological order.
+        return list(reversed(messages))
