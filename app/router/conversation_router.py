@@ -1,15 +1,11 @@
 from fastapi import (
     APIRouter,
-    Depends,
     HTTPException,
     Query,
     status,
     Request
 )
 from fastapi_restful.cbv import cbv
-from sqlalchemy.orm import Session
-
-from app.database.database import get_db
 from app.schemas.conversation_schema import (
     ConversationCreate,
     ConversationResponse,

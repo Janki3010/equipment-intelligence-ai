@@ -4,16 +4,13 @@ from uuid import uuid4
 from fastapi_restful.cbv import cbv
 from fastapi import (
     APIRouter,
-    Depends,
     File,
     HTTPException,
     UploadFile,
     status, Query,
 )
-from sqlalchemy.orm import Session
 from pypdf import PdfReader
 
-from app.database.database import get_db
 from app.schemas.documents import DocumentResponse, DocumentListResponse
 from app.services.document_service import DocumentService
 

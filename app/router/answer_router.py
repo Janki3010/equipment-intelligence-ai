@@ -1,10 +1,7 @@
 from typing import Literal
 
-from fastapi import APIRouter, Query, Depends
+from fastapi import APIRouter, Query
 from fastapi_restful.cbv import cbv
-from sqlalchemy.orm import Session
-
-from app.database.database import get_db
 from app.schemas.answer import AskResponse
 from app.services.answer_service import AnswerService
 

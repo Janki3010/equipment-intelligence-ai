@@ -1,7 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, HTTPException, status
 from fastapi_restful.cbv import cbv
-from app.database.database import get_db
 from app.schemas.equipment import (
     EquipmentCreate,
     EquipmentUpdate,

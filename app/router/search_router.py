@@ -1,10 +1,7 @@
 from fastapi_restful.cbv import cbv
-from fastapi import APIRouter, Depends, HTTPException, Query
-from app.database.database import get_db
+from fastapi import APIRouter,  HTTPException, Query
 from app.services.search_service import SearchService
 from app.schemas.search import SearchResponse
-
-from sqlalchemy.orm import Session
 
 search_router = APIRouter(prefix="/search", tags=["Search"])
 
