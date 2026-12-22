@@ -57,5 +57,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES"))
     REFRESH_TOKEN_EXPIRE_TIME: int = int(os.getenv("REFRESH_TOKEN_EXPIRE_TIME"))
 
+    TAVILY_API_KEY: str = os.getenv("TAVILY_API_KEY", "")
+    TAVILY_URL: str = os.getenv("TAVILY_URL", "https://api.tavily.com/search")
 
 settings = Settings()
